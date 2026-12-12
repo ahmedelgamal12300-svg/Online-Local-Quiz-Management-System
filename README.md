@@ -7,8 +7,42 @@
 ---
 
 ## About the Project
+## A. Problem Definition and Requirements
 
 Quiz Management System (QuizApp) is a Windows desktop application for creating, taking, and reporting on quizzes. Teachers can manage quizzes, questions, and users, review performance reports, and export results to CSV. Students can select subjects, take available quizzes, and review their results.
+### Project Name
+
+**Quiz Management System (QuizApp)**
+
+### Project Description
+
+QuizApp is a Windows desktop application for authoring, taking, and reviewing quizzes. Teachers manage quiz content and users, monitor results, and export reports; students choose subjects, complete timed quizzes, and review their scores.
+
+### Problem Definition
+
+Managing assessments with separate, manual processes makes it difficult to maintain quiz content, deliver consistent tests, and track student performance. QuizApp brings these activities together in one desktop application backed by SQL Server, with an optional TCP channel for sharing text-based quiz updates between running instances.
+
+### Project Objectives
+
+- Provide teachers with a centralized way to create and maintain quizzes, questions, subjects, and user accounts.
+- Let students find eligible quizzes, complete timed assessments, and review their results.
+- Store assessment data and provide performance summaries and CSV exports.
+- Demonstrate asynchronous client/server communication for quiz updates over a local network.
+
+### Target Users and Main Actors
+
+- **Teachers:** create and manage quizzes/questions and user accounts, review reports, and broadcast updates.
+- **Students:** choose study subjects, take available quizzes, and review completed results.
+- **Beneficiaries:** educational institutions and instructors who need a small desktop tool for administering and tracking assessments.
+
+### Main Functional Requirements
+
+- Authenticate users and support account registration and password recovery.
+- Provide role-specific teacher and student screens.
+- Create, update, delete, search, and filter quizzes and questions; support multiple-choice, true/false, short-answer, and multiple-answer questions.
+- Let students choose subjects, take available timed quizzes, submit answers, and review results.
+- Record results and show quiz/student performance reports; export results to CSV.
+- Start and stop a TCP server, connect clients, exchange quiz-update messages, and broadcast teacher updates.
 
 > Developed as an academic project associated with **Misr University for Science and Technology (MUST)**.
 
@@ -25,23 +59,47 @@ Quiz Management System (QuizApp) is a Windows desktop application for creating, 
 ## Contents
 
 - [Features](#features)
+- [A. Problem Definition and Requirements](#a-problem-definition-and-requirements)
+- [B. Technical Documentation](#b-technical-documentation)
+- [Project Modules and Features](#project-modules-and-features)
+- [Technologies Used](#technologies-used)
 - [Build and Run](#build-and-run)
 - [Database Setup](#database-setup)
 - [Sample Accounts](#sample-accounts)
 - [Network Guide](#network-guide)
 - [Multithreading](#multithreading)
+- [Network Features](#network-features)
 - [Limitations](#limitations)
 
 ## Features
+## B. Technical Documentation
+
+### Project Modules and Features
 
 | For teachers | For students |
+| Module | Main features |
 |:--|:--|
 | Create and manage quizzes and questions | Choose study subjects |
 | Manage student and teacher accounts | Take available quizzes with a timer |
 | View quiz and student performance reports | Review quiz results and progress charts |
 | Export results to CSV | View completed quiz results |
+| **Authentication and accounts** | Sign-in, registration, role-based access, password changes, and password recovery by email |
+| **Quiz and question management** | Teacher authoring and maintenance of quizzes and multiple question types |
+| **Student assessment** | Subject selection, timed quiz-taking, answer submission, and result review |
+| **Results and reports** | Result history, performance summaries/charts, and cancellable CSV export |
+| **Database** | SQL Server persistence for users, subjects, quizzes, questions, options, results, and application state |
+| **Network** | TCP server/client consoles for sending and broadcasting quiz-update text between instances |
+| **Settings** | Application settings and account actions; online storage is planned but not implemented |
+
+### Technologies Used
 
 The application also provides a TCP server/client console for exchanging quiz updates across connected instances.
+- **C#** and **.NET 8**
+- **Windows Forms** for the desktop user interface
+- **Microsoft.Data.SqlClient** and **SQL Server** for database access and persistence
+- **TCP sockets** (`TcpListener`, `TcpClient`, `NetworkStream`) for network messaging
+- **.NET Tasks, async/await, cancellation tokens, and `SemaphoreSlim`** for responsive asynchronous operations and safe concurrent writes
+- **CSV** output for exporting results
 
 ## Build and Run
 
