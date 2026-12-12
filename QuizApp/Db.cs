@@ -156,6 +156,52 @@ namespace QuizApp
                 return Convert.ToBase64String(sha.ComputeHash(Encoding.UTF8.GetBytes("quiz-app:" + password)));
         }
 
+        public static bool VerifyPassword(string password, string storedHash)
+        {
+            if (string.IsNullOrEmpty(storedHash)) return false;
+
+            if (!storedHash.StartsWith("PBKDF2$", StringComparison.Ordinal))
+                return FixedTimeEquals(Hash(password), storedHash);
+
+            string[] parts = storedHash.Split('$');
+            if (parts.Length != 4) return false;
+
+            try
+            {
+                int iterations = int.Parse(parts[1]);
+                byte[] salt = Convert.FromBase64String(parts[2]);
+                byte[] expected = Convert.FromBase64String(parts[3]);
+                using (var deriveBytes = new Rfc2898DeriveBytes(password, salt, iterations, HashAlgorithmName.SHA256))
+                {
+                    byte[] actual = deriveBytes.GetBytes(expected.Length);
+                    return FixedTimeEquals(actual, expected);
+                }
+            }
+            catch (FormatException)
+            {
+                return false;
+            }
+            catch (ArgumentException)
+            {
+                return false;
+            }
+        }
+
+        static bool FixedTimeEquals(string left, string right)
+        {
+            byte[] leftBytes = Encoding.UTF8.GetBytes(left ?? "");
+            byte[] rightBytes = Encoding.UTF8.GetBytes(right ?? "");
+            return FixedTimeEquals(leftBytes, rightBytes);
+        }
+
+        static bool FixedTimeEquals(byte[] left, byte[] right)
+        {
+            if (left.Length != right.Length) return false;
+            int difference = 0;
+            for (int i = 0; i < left.Length; i++) difference |= left[i] ^ right[i];
+            return difference == 0;
+        }
+
         public static string CheckUser(string name, string username, string email, string password, bool passwordRequired, User ignore)
         {
             if (name.Trim() == "") return "Please enter the full name.";
@@ -171,11 +217,11 @@ namespace QuizApp
             return null;
         }
 
-        public static User Login(string nameOrEmail, string password)
+        public static User  Login(string nameOrEmail, string password)
         {
             string key = nameOrEmail.Trim().ToLower();
             return All.Users.FirstOrDefault(u => (u.Username.ToLower() == key || u.Email.ToLower() == key)
-                                                 && u.Password == Hash(password));
+                                                 && VerifyPassword(password, u.Password));
         }
 
         public static List<Question> QuestionsOf(int quizId) { return All.Questions.Where(q => q.QuizId == quizId).ToList(); }
