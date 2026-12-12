@@ -856,7 +856,7 @@ namespace QuizApp
 
         void ChangePassword()
         {
-            if (Db.Hash(oldPass.Text) != Db.Me.Password) { UI.Warn("The old password is wrong."); return; }
+            if (!Db.VerifyPassword(oldPass.Text, Db.Me.Password)) { UI.Warn("The old password is wrong."); return; }
             if (newPass.Text.Length < 6) { UI.Warn("The new password must be at least 6 characters."); return; }
             if (newPass.Text != confirmPass.Text) { UI.Warn("The new passwords are not the same."); return; }
             Db.Me.Password = Db.Hash(newPass.Text);
